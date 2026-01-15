@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MyFlix Local Player</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #222;
+            color: #fff;
+        }
+
+        video {
+            width: 80%;
+            max-width: 800px;
+            margin-top: 20px;
+            background: #000;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 300px;
+        }
+
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>MyFlix Player</h1>
+    <div class="controls">
+        <input type="text" id="streamUrl" placeholder="Enter .m3u8 URL here"
+            value="http://myflix-alb-2120006078.ap-south-1.elb.amazonaws.com/api/videos/{UUID}/play">
+        <button onclick="loadStream()">Play</button>
+    </div>
+    <video id="video" controls></video>
+
+    <script>
+        var video = document.getElementById('video');
+        var hls = new Hls();
+
+        function loadStream() {
+            var streamEndpoint = document.getElementById('streamUrl').value;
+
+            fetch(streamEndpoint)
+                .then(response => response.json())
+                .then(data => {
+                    var url = data.url;
+                    console.log("Playing URL: " + url);
+
+                    if (Hls.isSupported()) {
+                        // Extract query params (CloudFront Signature)
+                        var queryParams = url.split('?')[1];
+
+                        var config = {
+                            xhrSetup: function (xhr, url) {
+                                // Only append if it's a .ts segment and we have params
+                                if (url.indexOf('.ts') > -1 && queryParams) {
+                                    if (url.indexOf('?') > -1) {
+                                        xhr.open('GET', url + '&' + queryParams);
+                                    } else {
+                                        xhr.open('GET', url + '?' + queryParams);
+                                    }
+                                }
+                            }
+                        };
+
+                        hls = new Hls(config); // Re-init with config
+                        hls.loadSource(url);
+                        hls.attachMedia(video);
+                        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                            video.play();
+                        });
+                    }
+                    else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        video.src = url;
+                        video.addEventListener('loadedmetadata', function () {
+                            video.play();
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.error("Error fetching stream URL", err);
+                    alert("Failed to load stream (check console)");
+                });
+        }
+    </script>
+</body>
+
+</html>

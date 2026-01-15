@@ -1,0 +1,45 @@
+
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Gradle
+.gradle/
+build/
+gradle/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!gradle/libs.versions.toml
+
+# Kotlin / Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform.lock.hcl
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Application Data & Secrets
+data/
+.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# AWS
+.aws/
+credentials
+config

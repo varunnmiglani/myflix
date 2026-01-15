@@ -1,0 +1,74 @@
+meta {
+  name: Upload file
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://{{url}}/api/videos/upload
+  body: multipartForm
+  auth: inherit
+}
+
+headers {
+  Content-Type: multipart/form-data
+}
+
+body:multipart-form {
+  file: @file(/Users/Varun/Downloads/THE FINAL - Honey Badgers vs Warriors.mp4)
+  title: Test Video
+}
+
+settings {
+  encodeUrl: false
+  timeout: 300000
+  followRedirects: true
+  maxRedirects: 5
+}
+
+example {
+  name: Upload Video Response
+  
+  request: {
+    url: http://localhost:8080/api/videos/upload
+    method: POST
+    mode: multipartForm
+    headers: {
+      Content-Type: multipart/form-data
+    }
+  
+    body:multipart-form: {
+      file: @file(/Users/Varun/Downloads/THE FINAL - Honey Badgers vs Warriors.mp4)
+      title: Test Video
+    }
+  }
+  
+  response: {
+    headers: {
+      vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+      content-type: application/json
+      transfer-encoding: chunked
+      date: Wed, 14 Jan 2026 16:41:51 GMT
+      keep-alive: timeout=60
+      connection: keep-alive
+    }
+  
+    status: {
+      code: 202
+      text: Accepted
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": "bea93634-71d4-4dc2-98fc-cab9c846a52c",
+          "title": "Test Video",
+          "filePath": "data/bea93634-71d4-4dc2-98fc-cab9c846a52c/THE FINAL - Honey Badgers vs Warriors.mp4",
+          "hlsPath": null,
+          "status": "PENDING"
+        }
+      '''
+    }
+  }
+}
